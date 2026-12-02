@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { errorMessage } from '@/api/http'
+import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
+import { formatDateTime } from '@/utils/format'
+import { formatMoney } from '@/utils/money'
+
+const { info, shift, openShift } = useCurrentCashbox()
+
+const opening = ref(false)
+const openError = ref<string | null>(null)
+
+async function onOpenShift() {
+  opening.value = true
+  openError.value = null
+  try {
+    await openShift()
+  } catch (e) {
+    openError.value = errorMessage(e)
+  } finally {
+    opening.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="space-y-6">
+    <div class="flex items-start justify-between">
+      <div>
+        <h1 class="text-3xl font-semibold">Рабочее место</h1>
+        <p v-if="shift" class="mt-1 text-muted">
+          Смена № {{ shift.id }} · открыта {{ formatDateTime(shift.opened_at) }}
+        </p>
+      </div>
+      <p v-if="info" class="text-muted tabular-nums">
+        Наличные в кассе: {{ formatMoney(info.cashbox.cash_balance) }}
+      </p>
+    </div>
+
+    <div v-if="!shift" class="max-w-md space-y-4 rounded-xl border border-line bg-surface p-6">
+      <h2 class="text-lg font-semibold">Смена закрыта</h2>
+      <p class="text-muted">Откройте смену, чтобы пробивать чеки и проводить операции с деньгами.</p>
+      <p v-if="openError" class="text-danger">{{ openError }}</p>
+      <button
+        :disabled="opening"
+        class="rounded-lg bg-accent px-4 py-2.5 font-medium text-white hover:bg-accent-hover disabled:bg-disabled disabled:text-muted"
+        @click="onOpenShift"
+      >
+        {{ opening ? 'Открываем…' : 'Открыть смену' }}
+      </button>
+    </div>
+
+    <template v-else>
+      <div class="grid grid-cols-[280px_1fr_320px] gap-4">
+        <section class="rounded-xl bg-surface p-5">
+          <h2 class="text-lg font-semibold">Добавить товар</h2>
+        </section>
+        <section class="rounded-xl bg-surface p-5">
+          <h2 class="text-lg font-semibold">Текущий чек</h2>
+        </section>
+        <section class="rounded-xl bg-surface p-5">
+          <h2 class="text-lg font-semibold">Итог</h2>
+        </section>
+      </div>
+    </template>
+  </div>
+</template>

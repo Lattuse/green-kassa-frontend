@@ -1,0 +1,62 @@
+import { useLocalStorage } from '@vueuse/core'
+import { readonly, ref } from 'vue'
+import { api, errorMessage } from '@/api/http'
+import type { Info, Shift } from '@/api/types'
+
+const cashboxId = useLocalStorage<number | null>('greekassa.cashboxId', null, {
+  serializer: { read: (v) => (v ? Number(v) : null), write: (v) => (v === null ? '' : String(v)) },
+})
+const info = ref<Info | null>(null)
+const shift = ref<Shift | null>(null)
+const loading = ref(false)
+const error = ref<string | null>(null)
+
+export function cashboxPath(path: string): string {
+  if (cashboxId.value === null) throw new Error('Касса не выбрана')
+  return `/cashboxes/${cashboxId.value}${path}`
+}
+
+export function useCurrentCashbox() {
+  function select(id: number) {
+    cashboxId.value = id
+  }
+
+  function reset() {
+    cashboxId.value = null
+    info.value = null
+    shift.value = null
+  }
+
+  async function load() {
+    loading.value = true
+    error.value = null
+    try {
+      const [infoData, shiftData] = await Promise.all([
+        api.get<Info>(cashboxPath('/info')),
+        api.get<Shift | null>(cashboxPath('/shifts/current')),
+      ])
+      info.value = infoData
+      shift.value = shiftData
+    } catch (e) {
+      error.value = errorMessage(e)
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function openShift() {
+    shift.value = await api.post<Shift>(cashboxPath('/shifts/open'))
+  }
+
+  return {
+    cashboxId: readonly(cashboxId),
+    info: readonly(info),
+    shift: readonly(shift),
+    loading: readonly(loading),
+    error: readonly(error),
+    select,
+    reset,
+    load,
+    openShift,
+  }
+}
