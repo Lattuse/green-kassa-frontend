@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { errorMessage } from '@/api/http'
 import { useAuth } from '@/composables/useAuth'
 import { useCashboxes } from '@/composables/useCashboxes'
 import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
 import { formatMoney } from '@/utils/money'
 
+const router = useRouter()
 const { cashier, logout } = useAuth()
 const { cashboxes, loading, error, load, create } = useCashboxes()
 const { select } = useCurrentCashbox()
@@ -29,6 +31,11 @@ async function submitCreate() {
   } finally {
     saving.value = false
   }
+}
+
+function open(id: number) {
+  select(id)
+  router.push({ name: 'checkout' })
 }
 
 onMounted(load)
@@ -108,7 +115,7 @@ onMounted(load)
             <span class="tabular-nums">Наличные: {{ formatMoney(cashbox.cash_balance) }}</span>
             <button
               class="rounded-lg border border-line px-4 py-2 font-medium hover:bg-selection"
-              @click="select(cashbox.id)"
+              @click="open(cashbox.id)"
             >
               Открыть
             </button>

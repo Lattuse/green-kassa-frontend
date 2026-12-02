@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { errorMessage } from '@/api/http'
 import { useAuth } from '@/composables/useAuth'
 
+const router = useRouter()
 const { login } = useAuth()
 
 const form = ref({ login: '', password: '' })
@@ -15,6 +17,7 @@ async function submit() {
   error.value = null
   try {
     await login(form.value.login.trim(), form.value.password)
+    await router.push('/')
   } catch (e) {
     error.value = errorMessage(e)
   } finally {

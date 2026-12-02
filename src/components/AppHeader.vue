@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
 
+const router = useRouter()
 const { cashier, logout } = useAuth()
 const { info, reset } = useCurrentCashbox()
+
+function changeCashbox() {
+  reset()
+  router.push({ name: 'cashboxes' })
+}
 </script>
 
 <template>
@@ -20,7 +27,7 @@ const { info, reset } = useCurrentCashbox()
     </div>
     <div v-else class="flex-1" />
 
-    <button class="text-muted hover:text-ink" @click="reset">Сменить кассу</button>
+    <button class="text-muted hover:text-ink" @click="changeCashbox">Сменить кассу</button>
 
     <div v-if="cashier" class="text-right">
       <p class="font-semibold">{{ cashier.name }}</p>

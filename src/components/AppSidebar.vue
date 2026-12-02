@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { pages, useNavigation } from '@/composables/useNavigation'
-
-const { page, go } = useNavigation()
+const links = [
+  { name: 'checkout', title: 'Касса' },
+  { name: 'receipts', title: 'Чеки' },
+  { name: 'shifts', title: 'Смены и отчёты' },
+  { name: 'products', title: 'Товары' },
+  { name: 'settings', title: 'Настройки' },
+] as const
 </script>
 
 <template>
   <nav class="flex w-56 shrink-0 flex-col gap-1 border-r border-line bg-surface p-3">
-    <button
-      v-for="item in pages"
-      :key="item.id"
-      class="rounded-lg px-3 py-3 text-left"
-      :class="page === item.id ? 'bg-selection font-medium' : 'hover:bg-background'"
-      @click="go(item.id)"
+    <RouterLink
+      v-for="link in links"
+      :key="link.name"
+      :to="{ name: link.name }"
+      class="rounded-lg px-3 py-3 hover:bg-background"
+      active-class="bg-selection font-medium hover:bg-selection"
     >
-      {{ item.title }}
-    </button>
-
+      {{ link.title }}
+    </RouterLink>
   </nav>
 </template>
