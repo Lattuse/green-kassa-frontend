@@ -1,11 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { errorMessage } from '@/api/http'
+import type { Operation } from '@/api/types'
+import CartSummary from '@/components/CartSummary.vue'
+import CartTable from '@/components/CartTable.vue'
+import ProductPicker from '@/components/ProductPicker.vue'
+import { useCart } from '@/composables/useCart'
 import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
-import { formatDateTime } from '@/utils/format'
+import { formatDateTime, operationLabels } from '@/utils/format'
 import { formatMoney } from '@/utils/money'
 
 const { info, shift, openShift } = useCurrentCashbox()
+const { operation, setOperation } = useCart()
+
+const operations: Operation[] = [
+  'OPERATION_SELL',
+  'OPERATION_BUY',
+  'OPERATION_SELL_RETURN',
+  'OPERATION_BUY_RETURN',
+]
+
+const isReturn = computed(
+  () => operation.value === 'OPERATION_SELL_RETURN' || operation.value === 'OPERATION_BUY_RETURN',
+)
 
 const opening = ref(false)
 const openError = ref<string | null>(null)
@@ -51,16 +68,27 @@ async function onOpenShift() {
     </div>
 
     <template v-else>
-      <div class="grid grid-cols-[280px_1fr_320px] gap-4">
-        <section class="rounded-xl bg-surface p-5">
-          <h2 class="text-lg font-semibold">Добавить товар</h2>
-        </section>
-        <section class="rounded-xl bg-surface p-5">
-          <h2 class="text-lg font-semibold">Текущий чек</h2>
-        </section>
-        <section class="rounded-xl bg-surface p-5">
-          <h2 class="text-lg font-semibold">Итог</h2>
-        </section>
+      <div class="grid grid-cols-4 gap-1 rounded-xl bg-disabled p-1">
+        <button
+          v-for="item in operations"
+          :key="item"
+          class="rounded-lg py-2.5 font-medium"
+          :class="item === operation ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'"
+          @click="setOperation(item)"
+        >
+          {{ operationLabels[item] }}
+        </button>
+      </div>
+
+      <div v-if="isReturn" class="rounded-xl bg-surface p-10 text-center">
+        <h2 class="text-lg font-semibold">{{ operationLabels[operation] }}</h2>
+        <p class="mt-2 text-muted">Скоро: возврат по исходному чеку этой кассы.</p>
+      </div>
+
+      <div v-else class="grid grid-cols-[280px_1fr_320px] gap-4">
+        <ProductPicker />
+        <CartTable />
+        <CartSummary />
       </div>
     </template>
   </div>

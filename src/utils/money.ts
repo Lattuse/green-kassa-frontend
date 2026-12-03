@@ -2,6 +2,9 @@ import type { Tenge, Tiyn } from '@/api/types'
 
 const NBSP = '\u00A0'
 
+export const MAX_AMOUNT: Tiyn = 1_000_000_000_000
+export const MAX_QUANTITY = 1_000_000_000
+
 function groupThousands(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
 }

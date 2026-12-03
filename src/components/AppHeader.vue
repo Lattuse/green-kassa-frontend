@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
+import { useCart } from '@/composables/useCart'
 import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
 
 const router = useRouter()
 const { cashier, logout } = useAuth()
 const { info, reset } = useCurrentCashbox()
+const { clear } = useCart()
 
 function changeCashbox() {
+  clear()
   reset()
   router.push({ name: 'cashboxes' })
 }
