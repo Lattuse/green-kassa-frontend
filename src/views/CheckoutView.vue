@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { errorMessage } from '@/api/http'
-import type { Operation } from '@/api/types'
+import type { Operation, Receipt } from '@/api/types'
 import CartSummary from '@/components/CartSummary.vue'
 import CartTable from '@/components/CartTable.vue'
+import PaymentModal from '@/components/PaymentModal.vue'
 import ProductPicker from '@/components/ProductPicker.vue'
+import ReceiptModal from '@/components/ReceiptModal.vue'
 import { useCart } from '@/composables/useCart'
 import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
 import { formatDateTime, operationLabels } from '@/utils/format'
@@ -23,6 +25,14 @@ const operations: Operation[] = [
 const isReturn = computed(
   () => operation.value === 'OPERATION_SELL_RETURN' || operation.value === 'OPERATION_BUY_RETURN',
 )
+
+const paying = ref(false)
+const receipt = ref<Receipt | null>(null)
+
+function onPaid(value: Receipt) {
+  paying.value = false
+  receipt.value = value
+}
 
 const opening = ref(false)
 const openError = ref<string | null>(null)
@@ -88,8 +98,11 @@ async function onOpenShift() {
       <div v-else class="grid grid-cols-[280px_1fr_320px] gap-4">
         <ProductPicker />
         <CartTable />
-        <CartSummary />
+        <CartSummary @pay="paying = true" />
       </div>
     </template>
+
+    <PaymentModal v-if="paying" @close="paying = false" @paid="onPaid" />
+    <ReceiptModal v-if="receipt" :receipt="receipt" @close="receipt = null" />
   </div>
 </template>

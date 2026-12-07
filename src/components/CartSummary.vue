@@ -4,6 +4,8 @@ import { useCart } from '@/composables/useCart'
 import { operationLabels, plural } from '@/utils/format'
 import { formatMoney, MAX_AMOUNT, parseMoney, toTenge } from '@/utils/money'
 
+const emit = defineEmits<{ pay: [] }>()
+
 const {
   operation,
   lines,
@@ -79,6 +81,7 @@ function onAdjustment(field: 'discount' | 'markup', event: Event) {
     <button
       :disabled="!canPay"
       class="mt-6 w-full rounded-lg bg-accent px-4 py-3 font-medium text-white hover:bg-accent-hover disabled:bg-disabled disabled:text-muted"
+      @click="emit('pay')"
     >
       Перейти к оплате →
     </button>

@@ -1,4 +1,4 @@
-import type { Operation } from '@/api/types'
+import type { Operation, PaymentMethod } from '@/api/types'
 
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('ru-RU', {
@@ -24,4 +24,10 @@ export const operationLabels: Record<Operation, string> = {
   OPERATION_BUY: 'Покупка',
   OPERATION_SELL_RETURN: 'Возврат продажи',
   OPERATION_BUY_RETURN: 'Возврат покупки',
+}
+
+export const paymentLabels: Record<PaymentMethod, string> = {
+  cash: 'Наличные',
+  card: 'Карта',
+  mobile: 'Мобильная оплата',
 }

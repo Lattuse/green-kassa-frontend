@@ -44,6 +44,10 @@ export function useCurrentCashbox() {
     }
   }
 
+  async function refreshInfo() {
+    info.value = await api.get<Info>(cashboxPath('/info'))
+  }
+
   async function openShift() {
     shift.value = await api.post<Shift>(cashboxPath('/shifts/open'))
   }
@@ -57,6 +61,7 @@ export function useCurrentCashbox() {
     select,
     reset,
     load,
+    refreshInfo,
     openShift,
   }
 }

@@ -65,3 +65,69 @@ export type Operation =
   | 'OPERATION_BUY'
   | 'OPERATION_SELL_RETURN'
   | 'OPERATION_BUY_RETURN'
+
+export type PaymentMethod = 'cash' | 'card' | 'mobile'
+
+export type Payment = Partial<Record<PaymentMethod, Tenge>>
+
+export interface ReceiptItemInput {
+  product_id?: number
+  title?: string
+  unit?: string
+  tax_percent?: number
+  quantity: string
+  sum: Tenge
+  discount?: Tenge
+  markup?: Tenge
+}
+
+export interface ReceiptInput {
+  operation: Operation
+  items: ReceiptItemInput[]
+  total_sum: Tenge
+  payment: Payment
+  tendered?: Tenge
+  discount?: Tenge
+  markup?: Tenge
+}
+
+export interface ReceiptItem {
+  id: number
+  receipt_id: number
+  product_id: number | null
+  original_item_id: number | null
+  title: string
+  unit: string
+  price: Tenge
+  quantity: number
+  sum: Tenge
+  discount: Tenge
+  markup: Tenge
+  tax_percent: number
+  returned_quantity: number
+}
+
+export interface Receipt {
+  id: number
+  cashbox_id: number
+  shift_id: number
+  cashier_id: number
+  operation: Operation
+  original_receipt_id: number | null
+  fiscal_mark: string
+  created_at: string
+  total_sum: Tenge
+  payment: Payment
+  tendered: Tenge
+  change: Tenge
+  discount: Tenge
+  markup: Tenge
+  items?: ReceiptItem[]
+}
+
+export interface ReceiptPrint {
+  receipt: Receipt
+  cashbox: Cashbox
+  text: string[]
+  paper_width: number
+}

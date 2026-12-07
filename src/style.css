@@ -23,3 +23,45 @@
     @apply bg-background text-ink font-sans text-sm antialiased;
   }
 }
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  #app {
+    display: none !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  [data-print],
+  [data-print] * {
+    visibility: visible;
+  }
+
+  [data-print-root] {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  [data-print] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0;
+    background: none !important;
+  }
+}
