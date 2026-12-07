@@ -1,11 +1,17 @@
 # Гринкасса — рабочее место кассира (frontend)
 
-Vue 3 + TypeScript + Vite + Tailwind CSS + VueUse.
-API: [greekassa-backend](https://github.com/chudickgumanoid/greekassa-backend).
+## Стек
+
+- Vue 3 (Composition API, `<script setup>`) + TypeScript
+- Vite
+- Vue Router
+- Tailwind CSS
+- VueUse
+- API: [greekassa-backend](https://github.com/chudickgumanoid/greekassa-backend) (Go + PostgreSQL, запускается в Docker)
 
 ## Запуск
 
-Нужны Node.js 20.19+ или 22.12+ и запущенный бэкенд.
+Нужны Node.js 20.19+ или 22.12+ и Docker.
 
 ```sh
 # бэкенд (в соседней папке)
