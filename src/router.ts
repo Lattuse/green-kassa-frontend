@@ -24,7 +24,11 @@ export const router = createRouter({
         { path: '', redirect: { name: 'checkout' } },
         { path: 'checkout', name: 'checkout', component: () => import('@/views/CheckoutView.vue') },
         { path: 'receipts', name: 'receipts', component: () => import('@/views/ReceiptsView.vue') },
-        { path: 'shifts', name: 'shifts', component: () => import('@/views/ShiftsView.vue') },
+        {
+          path: 'shifts/:shiftId(\\d+)?',
+          name: 'shifts',
+          component: () => import('@/views/ShiftsView.vue'),
+        },
         { path: 'products', name: 'products', component: () => import('@/views/ProductsView.vue') },
         { path: 'settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
       ],
