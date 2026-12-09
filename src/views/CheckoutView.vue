@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { errorMessage } from '@/api/http'
-import type { Operation, Receipt } from '@/api/types'
+import type { Operation, Receipt, Report } from '@/api/types'
 import CartSummary from '@/components/CartSummary.vue'
 import CartTable from '@/components/CartTable.vue'
+import CloseShiftModal from '@/components/CloseShiftModal.vue'
 import PaymentModal from '@/components/PaymentModal.vue'
 import ProductPicker from '@/components/ProductPicker.vue'
 import ReceiptModal from '@/components/ReceiptModal.vue'
+import ReportModal from '@/components/ReportModal.vue'
 import { useCart } from '@/composables/useCart'
 import { useCurrentCashbox } from '@/composables/useCurrentCashbox'
 import { formatDateTime, operationLabels } from '@/utils/format'
@@ -34,6 +36,15 @@ function onPaid(value: Receipt) {
   receipt.value = value
 }
 
+const xReportOpen = ref(false)
+const closingShift = ref(false)
+const zReport = ref<Report | null>(null)
+
+function onShiftClosed(report: Report) {
+  closingShift.value = false
+  zReport.value = report
+}
+
 const opening = ref(false)
 const openError = ref<string | null>(null)
 
@@ -59,9 +70,25 @@ async function onOpenShift() {
           Смена № {{ shift.id }} · открыта {{ formatDateTime(shift.opened_at) }}
         </p>
       </div>
-      <p v-if="info" class="text-muted tabular-nums">
-        Наличные в кассе: {{ formatMoney(info.cashbox.cash_balance) }}
-      </p>
+      <div class="flex items-center gap-3">
+        <p v-if="info" class="text-muted tabular-nums">
+          Наличные в кассе: {{ formatMoney(info.cashbox.cash_balance) }}
+        </p>
+        <template v-if="shift">
+          <button
+            class="rounded-lg border border-line bg-surface px-4 py-2.5 font-medium hover:bg-selection"
+            @click="xReportOpen = true"
+          >
+            X-отчёт
+          </button>
+          <button
+            class="rounded-lg border border-line bg-surface px-4 py-2.5 font-medium text-danger hover:bg-danger-soft"
+            @click="closingShift = true"
+          >
+            Закрыть смену
+          </button>
+        </template>
+      </div>
     </div>
 
     <div v-if="!shift" class="max-w-md space-y-4 rounded-xl border border-line bg-surface p-6">
@@ -104,5 +131,8 @@ async function onOpenShift() {
 
     <PaymentModal v-if="paying" @close="paying = false" @paid="onPaid" />
     <ReceiptModal v-if="receipt" :receipt="receipt" @close="receipt = null" />
+    <ReportModal v-if="xReportOpen" @close="xReportOpen = false" />
+    <CloseShiftModal v-if="closingShift" @close="closingShift = false" @closed="onShiftClosed" />
+    <ReportModal v-if="zReport" :report="zReport" @close="zReport = null" />
   </div>
 </template>

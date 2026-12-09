@@ -13,18 +13,13 @@ import { formatMoney, formatQuantity } from '@/utils/money'
 const props = defineProps<{ receipt: Receipt }>()
 const emit = defineEmits<{ close: [] }>()
 
-const { info } = useCurrentCashbox()
+const { info, cashierName } = useCurrentCashbox()
 const { setOperation } = useCart()
 const { data, loading, error, header, footer, paperWidth, load, print } = useReceipt()
 const { copy, copied, isSupported } = useClipboard()
 
 const view = computed(() => toReceiptView(data.value?.receipt ?? props.receipt))
 const cashbox = computed(() => data.value?.cashbox ?? info.value?.cashbox ?? null)
-const cashierName = computed(() =>
-  info.value?.cashier.id === view.value.cashierId
-    ? info.value.cashier.name
-    : `ID ${view.value.cashierId}`,
-)
 
 onMounted(() => load(props.receipt.id))
 
@@ -60,7 +55,7 @@ function onNewOperation() {
         <p class="flex justify-between gap-2">
           <span>{{ formatDateTime(view.createdAt) }}</span><span>Смена № {{ view.shiftId }}</span>
         </p>
-        <p>Кассир: {{ cashierName }}</p>
+        <p>Кассир: {{ cashierName(view.cashierId) }}</p>
       </div>
 
       <div class="space-y-1.5 border-t border-dashed border-ink/40 py-2">

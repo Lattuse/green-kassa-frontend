@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@vueuse/core'
 import { readonly, ref } from 'vue'
 import { api, errorMessage } from '@/api/http'
-import type { Info, Shift } from '@/api/types'
+import type { Info, Report, Shift } from '@/api/types'
 
 const cashboxId = useLocalStorage<number | null>('greekassa.cashboxId', null, {
   serializer: { read: (v) => (v ? Number(v) : null), write: (v) => (v === null ? '' : String(v)) },
@@ -52,6 +52,16 @@ export function useCurrentCashbox() {
     shift.value = await api.post<Shift>(cashboxPath('/shifts/open'))
   }
 
+  async function closeShift(): Promise<Report> {
+    const report = await api.post<Report>(cashboxPath('/shifts/close'))
+    shift.value = null
+    return report
+  }
+
+  function cashierName(id: number): string {
+    return info.value?.cashier.id === id ? info.value.cashier.name : `ID ${id}`
+  }
+
   return {
     cashboxId: readonly(cashboxId),
     info: readonly(info),
@@ -63,5 +73,7 @@ export function useCurrentCashbox() {
     load,
     refreshInfo,
     openShift,
+    closeShift,
+    cashierName,
   }
 }
