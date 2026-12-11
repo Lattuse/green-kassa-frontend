@@ -1,4 +1,4 @@
-# GREENKassa — рабочее место кассира (frontend)
+# GREEn Kassa — рабочее место кассира (frontend)
 
 ## Стек
 
