@@ -108,8 +108,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) throw await readError(response)
 
-  const body = await response.json()
-  return body.data as T
+  const text = await response.text()
+  if (!text) return undefined as T
+  return JSON.parse(text).data as T
 }
 
 export const api = {
