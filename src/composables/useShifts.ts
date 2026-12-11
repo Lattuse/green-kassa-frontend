@@ -10,8 +10,10 @@ export function useShifts() {
   const hasNext = ref(false)
   const loading = ref(false)
   const error = ref<string | null>(null)
+  let lastLoad = 0
 
   async function load(page: number) {
+    const id = ++lastLoad
     loading.value = true
     error.value = null
     try {
@@ -19,12 +21,13 @@ export function useShifts() {
         limit: SHIFTS_PAGE_SIZE + 1,
         offset: page * SHIFTS_PAGE_SIZE,
       })
+      if (id !== lastLoad) return
       hasNext.value = list.length > SHIFTS_PAGE_SIZE
       shifts.value = list.slice(0, SHIFTS_PAGE_SIZE)
     } catch (e) {
-      error.value = errorMessage(e)
+      if (id === lastLoad) error.value = errorMessage(e)
     } finally {
-      loading.value = false
+      if (id === lastLoad) loading.value = false
     }
   }
 

@@ -3,8 +3,13 @@ import { readonly, ref } from 'vue'
 import { api, errorMessage } from '@/api/http'
 import type { Info, Report, Shift } from '@/api/types'
 
+function readCashboxId(value: string): number | null {
+  const id = Number(value)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 const cashboxId = useLocalStorage<number | null>('greekassa.cashboxId', null, {
-  serializer: { read: (v) => (v ? Number(v) : null), write: (v) => (v === null ? '' : String(v)) },
+  serializer: { read: readCashboxId, write: (v) => (v === null ? '' : String(v)) },
 })
 const info = ref<Info | null>(null)
 const shift = ref<Shift | null>(null)

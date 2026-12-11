@@ -9,7 +9,6 @@ export function useAuth() {
 
   async function login(login: string, password: string) {
     tokens.value = await api.post<Tokens>('/auth/login', { login, password }, { auth: false })
-    await loadProfile()
   }
 
   async function loadProfile() {
