@@ -13,6 +13,7 @@ const { cashier, logout } = useAuth()
 const { cashboxes, loading, error, load, create } = useCashboxes()
 const { select } = useCurrentCashbox()
 const { copy, copied } = useClipboard()
+const copiedId = ref<number | null>(null)
 
 const showCreate = ref(false)
 const form = ref({ name: '', address: '' })
@@ -31,6 +32,11 @@ async function submitCreate() {
   } finally {
     saving.value = false
   }
+}
+
+function copySerial(id: number, serial: string) {
+  copiedId.value = id
+  copy(serial)
 }
 
 function open(id: number) {
@@ -108,8 +114,12 @@ onMounted(load)
             <h2 class="text-lg font-semibold">{{ cashbox.name }}</h2>
             <p class="text-muted">{{ cashbox.address || 'Адрес не указан' }}</p>
           </div>
-          <button class="text-xs text-muted hover:text-ink" @click="copy(cashbox.serial_number)">
-            {{ cashbox.serial_number }} · {{ copied ? 'скопировано' : 'копировать' }}
+          <button
+            class="text-xs text-muted hover:text-ink"
+            @click="copySerial(cashbox.id, cashbox.serial_number)"
+          >
+            {{ cashbox.serial_number }} ·
+            {{ copied && copiedId === cashbox.id ? 'скопировано' : 'копировать' }}
           </button>
           <div class="flex items-center justify-between">
             <span class="tabular-nums">Наличные: {{ formatMoney(cashbox.cash_balance) }}</span>
